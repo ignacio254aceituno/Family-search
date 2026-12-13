@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es-CL"><head><meta charset="utf-8"><title>Camino al Templo</title>
+<meta name="claude:search" content="Aplicación demo de acompañamiento para consultores: registro de hermanos, seguimiento semanal, invitaciones y un sendero visual hacia un templo. Datos ficticios, herramienta independiente.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#233B53"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#F8F7F4;--sage:#568D79;--navy:#233B53;--gold:#C5A572;--grey:#E8EBED;--card:#fff;--tx:#233B53;--mut:#6b7a89;--red:#c0564b;--yel:#d9a93b;--blue:#3d7bb0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141d27;--card:#1d2b3a;--grey:#2a3b4d;--tx:#eef1f3;--mut:#9fb0bf}}
+*{box-sizing:border-box}html{height:100%}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100%;padding-bottom:84px}
+main{max-width:720px;margin:0 auto;padding:18px}
+h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.1rem;margin:1.2rem 0 .6rem}small,.mut{color:var(--mut)}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 2px 14px rgba(35,59,83,.08)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid .card{margin:0;text-align:center}.grid b{font-size:1.6rem;display:block}
+.bar{height:10px;background:var(--grey);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sage);transition:width .6s}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;color:#fff}
+.g{background:var(--sage)}.y{background:var(--yel)}.r{background:var(--red)}.b{background:var(--blue)}.n{background:#8a97a3}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:12px;padding:10px 14px;background:var(--navy);color:#fff;cursor:pointer}button.s{background:var(--sage)}button.o{background:var(--grey);color:var(--tx)}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--grey);background:var(--bg);margin:4px 0 8px}
+label{font-size:.85rem;color:var(--mut)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 14px rgba(35,59,83,.1)}
+nav button{background:none;color:var(--mut);font-size:.72rem;padding:6px 8px}nav button.on{color:var(--sage);font-weight:600}
+.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;background:var(--gold);font-size:1.6rem;padding:0;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.demo{background:var(--gold);color:#233B53;text-align:center;font-size:.78rem;padding:4px}
+.path{position:relative;margin:10px 0}.st{display:flex;gap:12px;align-items:center;padding:10px 0;cursor:pointer}
+.dot{width:38px;height:38px;border-radius:50%;background:var(--grey);display:grid;place-items:center;flex:none;transition:.5s}
+.st.done .dot{background:var(--gold);box-shadow:0 0 16px var(--gold);transform:scale(1.1)}.st.skip{opacity:.45}
+.temple{text-align:center;font-size:3rem;filter:grayscale(1);opacity:.5;transition:.8s}.temple.on{filter:none;opacity:1;text-shadow:0 0 24px var(--gold)}
+dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,420px);background:var(--card);color:var(--tx)}dialog::backdrop{background:rgba(0,0,0,.45)}
+.chart{display:flex;gap:6px;align-items:flex-end;height:90px}.chart i{flex:1;background:var(--sage);border-radius:6px 6px 0 0}
+.foot{font-size:.72rem;color:var(--mut);text-align:center;margin-top:24px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="demo">Modo demostración · datos ficticios · herramienta independiente, no oficial de la Iglesia</div>
+<main id="app"></main>
+<button class="fab" onclick="addH()" aria-label="Nuevo hermano">+</button>
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog>
+<script>
+const ST=["Primer contacto","Fortalecer la conexión","Participación en actividades","Fortalecimiento de la fe","Historia familiar","Preparación para el templo","Camino al templo"];
+const KEY="cat_v1";let D,view="inicio",sel=null,q="";
+function seed(){return{h:[
+{id:1,n:"Juan Pérez",t:"+56911111111",c:"WhatsApp",last:"2026-12-10",sig:"2026-12-17",obs:"Prefiere tardes.",s:[1,1,1,0,0,0,0],f:[]},
+{id:2,n:"María González",t:"+56922222222",c:"Llamada",last:"",sig:"2026-12-14",obs:"",s:[1,0,0,0,0,0,0],f:[]},
+{id:3,n:"Pedro Muñoz",t:"+56933333333",c:"WhatsApp",last:"2026-12-08",sig:"2026-12-15",obs:"",s:[1,1,0,0,0,0,0],f:[]}],
+inv:[{id:1,ti:"Noche de hogar",de:"Actividad familiar",fe:"2026-12-18T19:00",lu:"Capilla",to:{1:"Entregada",3:"Pendiente"}}],nid:4}}
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){return seed()}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+D=load();
+const wk=()=>{const d=new Date();const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return m.toISOString().slice(0,10)};
+const hoy=()=>new Date().toISOString().slice(0,10);
+function est(h){if(!h.last)return["Sin información","n"];if(h.last>=wk())return["Contactado","g"];if(h.sig&&h.sig<hoy())return["Atrasado","r"];return["Pendiente","y"]}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(){
+const tabs=[["inicio","🏠","Inicio"],["hermanos","👥","Hermanos"],["seg","📅","Seguimiento"],["inv","✉️","Invitaciones"],["camino","⛰️","Camino"]];
+nav.innerHTML=tabs.map(t=>`<button class="${view==t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}<br>${t[2]}</button>`).join("");
+app.innerHTML=({inicio,hermanos,seg:segv,inv,camino})[view]();}
+function go(v,id){view=v;if(id)sel=id;render();scrollTo(0,0)}
+function inicio(){const t=D.h.length,c=D.h.filter(h=>est(h)[0]=="Contactado").length,p=t-c,
+ie=D.inv.reduce((a,i)=>a+Object.values(i.to).filter(x=>x!="Pendiente").length,0),ip=D.inv.reduce((a,i)=>a+Object.values(i.to).filter(x=>x=="Pendiente").length,0),pc=t?Math.round(c/t*100):0;
+return`<h1>Camino al Templo</h1><small>Amar, servir y acompañar</small>
+<div class="card"><div class="row"><b>Cumplimiento semanal</b><b>${pc}%</b></div><div class="bar"><i style="width:${pc}%"></i></div>
+<small>${t?`${c} de ${t} contactados esta semana`:"Aún no tienes hermanos asignados."}</small></div>
+<div class="grid"><div class="card"><b>${t}</b><small>Asignados</small></div><div class="card"><b>${c}</b><small>Contactados</small></div><div class="card"><b>${p}</b><small>Pendientes</small></div>
+<div class="card"><b>${ie}</b><small>Invit. entregadas</small></div><div class="card"><b>${ip}</b><small>Invit. pendientes</small></div></div>
+<h2>Tareas pendientes</h2>${D.h.filter(h=>est(h)[0]!="Contactado").map(h=>`<div class="card row"><span>${esc(h.n)} <span class="tag ${est(h)[1]}">${est(h)[0]}</span></span><button class="s" onclick="seg(${h.id})">Registrar</button></div>`).join("")||'<div class="card">Todo al día. ¡Gracias por servir!</div>'}
+<div class="row" style="margin-top:12px"><button class="o" onclick="reset()">Restablecer demo</button><button class="o" onclick="csv()">Exportar CSV</button></div>
+<p class="foot">Las métricas miden el cumplimiento del acompañamiento, no la espiritualidad de las personas.</p>`}
+function hermanos(){const l=D.h.filter(h=>h.n.toLowerCase().includes(q.toLowerCase()));
+return`<h1>Mis hermanos</h1><input placeholder="Buscar por nombre" value="${esc(q)}" oninput="q=this.value;render();document.querySelector('input').focus()">
+${l.map(h=>`<div class="card"><div class="row"><b onclick="go('ficha',${h.id})" style="cursor:pointer">${esc(h.n)}</b><span class="tag ${est(h)[1]}">${est(h)[0]}</span></div>
+<small>${esc(h.t)} · próximo: ${h.sig||"—"}</small><div class="row" style="margin-top:8px;justify-content:flex-start"><a href="tel:${h.t}"><button class="o">Llamar</button></a><a target="_blank" href="https://wa.me/${h.t.replace(/\D/g,"")}"><button class="o">WhatsApp</button></a><button class="o" onclick="go('ficha',${h.id})">Ficha</button></div></div>`).join("")||'<div class="card">Sin resultados. Usa + para registrar un hermano.</div>'}`}
+function ficha(){const h=D.h.find(x=>x.id==sel);if(!h)return hermanos();
+return`<button class="o" onclick="go('hermanos')">← Volver</button><h1>${esc(h.n)}</h1><div class="card"><small>${esc(h.t)} · prefiere ${esc(h.c)}</small><p>${esc(h.obs)||"<small>Sin observaciones.</small>"}</p>
+<div class="row"><button class="s" onclick="seg(${h.id})">Registrar seguimiento</button><button class="o" onclick="go('camino',${h.id})">Ver camino</button><button class="o" onclick="del(${h.id})">Eliminar datos</button></div></div>
+<h2>Historial</h2>${h.f.slice().reverse().map(f=>`<div class="card"><b>${f.d}</b> · ${esc(f.ty)} · ${f.ok?"Contacto realizado":"Sin respuesta"}<br><small>${esc(f.ob)} ${f.pc?"· Compromiso: "+esc(f.pc):""}</small></div>`).join("")||'<div class="card">Aún no hay seguimientos.</div>'}`}
+
+function segv(){return`<h1>Seguimiento semanal</h1><small>Semana desde el lunes ${wk()}</small>${D.h.map(h=>`<div class="card row"><span>${esc(h.n)}<br><small>Último: ${h.last||"—"}</small></span><span><span class="tag ${est(h)[1]}">${est(h)[0]}</span> <button class="s" onclick="seg2(${h.id})">+</button></span></div>`).join("")||'<div class="card">Sin hermanos.</div>'}`}
+function seg2(id){const h=D.h.find(x=>x.id==id);dlg.innerHTML=`<h2>Seguimiento: ${esc(h.n)}</h2><label>Fecha</label><input type=date id=a value="${hoy()}"><label>Tipo</label><select id=b><option>Llamada<option>WhatsApp<option>Visita presencial<option>Otro</select>
+<label>Resultado</label><select id=c><option value=1>Contacto realizado<option value=0>Intento sin respuesta</select><label>Observaciones</label><textarea id=d></textarea><label>Próximo compromiso</label><input id=e><label>Siguiente seguimiento</label><input type=date id=g>
+<div class="row"><button class="o" onclick="dlg.close()">Cancelar</button><button class="s" onclick="saveSeg(${id})">Guardar</button></div>`;dlg.showModal()}
+window.seg=seg2;
+function saveSeg(id){const h=D.h.find(x=>x.id==id),f={d:a.value,ty:b.value,ok:c.value=="1",ob:d.value,pc:e.value};if(!f.d)return alert("Indica la fecha");
+h.f.push(f);if(f.ok)h.last=f.d;h.sig=g.value||h.sig;save();dlg.close();render()}
+function addH(){dlg.innerHTML=`<h2>Nuevo hermano</h2><label>Nombre completo</label><input id=a><label>Teléfono (+56…)</label><input id=b value="+56 9" inputmode=tel><label>Preferencia de contacto</label><select id=c><option>WhatsApp<option>Llamada<option>Visita presencial</select><label>Observaciones</label><textarea id=d></textarea>
+<label><input type=checkbox id=e style="width:auto"> Tiene consentimiento para registrar y usar sus datos</label><div class="row"><button class="o" onclick="dlg.close()">Cancelar</button><button class="s" onclick="saveH()">Guardar</button></div>`;dlg.showModal()}
+function saveH(){const t=b.value.replace(/\s/g,"");if(!a.value.trim())return alert("Escribe el nombre");if(!/^\+56\d{9}$/.test(t))return alert("Teléfono con formato +56912345678");if(!e.checked)return alert("Se requiere el consentimiento");
+D.h.push({id:D.nid++,n:a.value.trim(),t,c:c.value,last:"",sig:"",obs:d.value,s:[0,0,0,0,0,0,0],f:[]});save();dlg.close();go("hermanos")}
+function del(id){if(confirm("¿Eliminar todos los datos de este hermano?")){D.h=D.h.filter(h=>h.id!=id);save();go("hermanos")}}
+function inv(){return`<h1>Invitaciones</h1><button class="s" onclick="addI()">Nueva invitación</button>${D.inv.map(i=>`<div class="card"><b>${esc(i.ti)}</b><br><small>${esc(i.de)} · ${i.fe.replace("T"," ")} · ${esc(i.lu)}</small>
+${Object.keys(i.to).map(k=>{const h=D.h.find(x=>x.id==k);return h?`<div class="row" style="margin-top:8px"><span>${esc(h.n)}</span><span><select style="width:auto;margin:0" onchange="setI(${i.id},${k},this.value)">${["Pendiente","Entregada","Aceptada","Rechazada","Sin respuesta"].map(s=>`<option ${s==i.to[k]?"selected":""}>${s}`).join("")}</select> <button class="o" onclick="wa(${i.id},${k})">WhatsApp</button></span></div>`:""}).join("")}</div>`).join("")||'<div class="card">Aún no hay invitaciones.</div>'}`}
+function setI(i,k,v){D.inv.find(x=>x.id==i).to[k]=v;save();render()}
+function wa(i,k){const iv=D.inv.find(x=>x.id==i),h=D.h.find(x=>x.id==k);const m=prompt("Mensaje (editable)",`Hola ${h.n.split(" ")[0]}, te invito a: ${iv.ti}, el ${iv.fe.replace("T"," a las ")} en ${iv.lu}.`);if(m===null)return;
+open("https://wa.me/"+h.t.replace(/\D/g,"")+"?text="+encodeURIComponent(m),"_blank");if(confirm("¿Entregaste la invitación? Confirma para marcarla como entregada.")){iv.to[k]="Entregada";save();render()}}
+function addI(){dlg.innerHTML=`<h2>Nueva invitación</h2><label>Título</label><input id=a><label>Descripción</label><input id=b><label>Fecha y hora</label><input type=datetime-local id=c><label>Lugar</label><input id=d>
+<label>Destinatarios</label>${D.h.map(h=>`<label><input type=checkbox class=r value=${h.id} style="width:auto"> ${esc(h.n)}</label><br>`).join("")}<div class="row"><button class="o" onclick="dlg.close()">Cancelar</button><button class="s" onclick="saveI()">Crear</button></div>`;dlg.showModal()}
+function saveI(){const to={};document.querySelectorAll(".r:checked").forEach(x=>to[x.value]="Pendiente");if(!a.value||!c.value||!Object.keys(to).length)return alert("Completa título, fecha y al menos un destinatario");
+D.inv.push({id:Date.now(),ti:a.value,de:b.value,fe:c.value,lu:d.value,to});save();dlg.close();render()}
+function camino(){const h=D.h.find(x=>x.id==sel)||D.h[0];if(!h)return'<h1>Camino al templo</h1><div class="card">Registra un hermano para ver su camino.</div>';sel=h.id;const n=h.s.filter(x=>x==1).length,ok=h.s.every(x=>x);
+return`<h1>Mi camino personal</h1><select onchange="sel=+this.value;render()">${D.h.map(x=>`<option value=${x.id} ${x.id==h.id?"selected":""}>${esc(x.n)}`).join("")}</select>
+<div class="temple ${ok?"on":""}">🏛️<br><small>${n}/7 hitos acordados</small></div><div class="bar"><i style="width:${n/7*100}%;background:var(--gold)"></i></div>
+<div class="path card">${ST.map((s,i)=>`<div class="st ${h.s[i]==1?"done":""} ${h.s[i]==2?"skip":""}" onclick="est2(${h.id},${i})"><div class="dot">${h.s[i]==1?"✨":i+1}</div><div><b>${s}</b><br><small>${h.s[i]==1?"Completado":h.s[i]==2?"Omitida / adaptada":"Toca para completar"}</small></div></div>`).join("")}</div>
+<small>Es un acompañamiento personal, no una calificación. Toca una estación para completarla, omitirla o reiniciarla.</small>`}
+function est2(id,i){const h=D.h.find(x=>x.id==id);h.s[i]=(h.s[i]+1)%3;save();render()}
+function reset(){if(confirm("¿Restablecer los datos de demostración?")){D=seed();save();render()}}
+function csv(){const r=["Nombre,Estado,Ultimo contacto,Proximo"].concat(D.h.map(h=>[h.n,est(h)[0],h.last,h.sig].join(",")));const a=document.createElement("a");a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(r.join("\n"));a.download="seguimiento.csv";a.click()}
+const _r=render;render=function(){if(view=="ficha"){nav.innerHTML=nav.innerHTML;app.innerHTML=ficha();return}_r()};
+render();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
